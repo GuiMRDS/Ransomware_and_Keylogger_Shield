@@ -72,7 +72,7 @@ Exemplo com um script inofensivo, que contém os indícios mas não captura nada
 | Shield | Iscas alteradas, muitos arquivos mudando de uma vez, hashes diferentes da referência | Verifica em intervalos, então há um atraso até o alerta |
 | Detector | Código ou processo que captura o teclado, com agravantes como uso de rede | Programas compilados ou ofuscados podem passar despercebidos |
 
-As ferramentas foram testadas com eventos simulados, não com malware real. O [relatório técnico](docs/relatorio.md) traz os resultados e todas as limitações.
+O ransomware de estudo foi executado ponta a ponta contra o Shield, numa pasta de teste isolada: ele criptografa até as iscas e o Shield emite alerta crítico (passos em [Demonstração ponta a ponta](docs/relatorio.md#demonstração-ponta-a-ponta-ransomware--shield)). O keylogger é avaliado só de forma estática, sem ser executado. As ferramentas ainda não foram medidas contra famílias de malware reais; o [relatório técnico](docs/relatorio.md) traz os resultados e todas as limitações.
 
 ---
 

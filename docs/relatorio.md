@@ -11,7 +11,7 @@ O projeto inclui duas ferramentas de defesa em Python, sem dependências externa
 
 Nos testes com eventos simulados, ambas detectaram os sinais para os quais foram feitas. As duas apenas alertam: não bloqueiam ataques nem recuperam dados.
 
-As simulações da pasta `Malwares/` não foram executadas nesta avaliação. Os resultados mostram que os sinais simulados são detectados, mas não medem a eficácia contra malware real.
+O ransomware de estudo da pasta `Malwares/` foi executado ponta a ponta contra o Shield, numa pasta de teste isolada e descartável (ver *Demonstração ponta a ponta*). O keylogger foi avaliado apenas de forma estática, sem ser executado. Os resultados mostram que os sinais do próprio projeto são detectados, mas não medem a eficácia contra famílias de malware reais e desconhecidas.
 
 ## Shield: monitor de integridade
 
@@ -61,6 +61,39 @@ O tempo até o alerta depende do momento do ataque dentro do intervalo. Neste te
 | Terminal com nomes de APIs de teclado no comando | Alerta médio: falso positivo |
 
 A leitura de `/dev/input` foi testada apenas com dados simulados.
+
+## Demonstração ponta a ponta (ransomware × Shield)
+
+O ransomware de estudo foi executado contra uma pasta vigiada pelo Shield, em uma pasta de teste descartável. Nenhum arquivo do repositório é alterado, e o keylogger **não** é executado (ele capturaria o teclado real da máquina).
+
+```bash
+# 1. Pasta-alvo descartável, com documentos de teste
+mkdir -p demo/test_files
+cp Malwares/Ransomware/test_files/*.txt demo/test_files/
+
+# 2. Shield cria as iscas e a referência de hashes
+python defense/shield.py init demo/test_files --state demo/estado.json
+
+# 3. Executar o ransomware de estudo contra a pasta-alvo
+cp Malwares/Ransomware/ransoware.py demo/
+cd demo && python ransoware.py && cd ..
+
+# 4. Shield detecta a alteração
+python defense/shield.py check demo/test_files --state demo/estado.json
+```
+
+Saída do passo 4:
+
+```
+[CRITICO] Arquivo-isca alterado ou removido: !_000_shield_isca.txt
+[CRITICO] Arquivo-isca alterado ou removido: zzz_shield_isca.txt
+[AVISO] modificados: Dados_Confidenciais.txt
+[AVISO] modificados: senhas.txt
+  Resposta sugerida: isole a máquina da rede, preserve as evidências
+  e restaure os dados a partir de um backup verificado.
+```
+
+O ransomware criptografa todos os arquivos da pasta, inclusive as duas iscas, que ninguém deveria tocar — por isso o Shield emite alerta crítico. A pasta-alvo pode ser restaurada com `descriptografar.py` ou simplesmente apagada (`rm -rf demo`). Com dez ou mais arquivos, o alerta de alteração em massa também dispara.
 
 ## Limitações
 
