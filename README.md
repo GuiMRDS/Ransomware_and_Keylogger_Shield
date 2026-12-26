@@ -15,7 +15,7 @@ As duas ferramentas apenas alertam. Elas não bloqueiam ataques nem substituem b
 
 ## 🚀 Começando
 
-Você precisa do Python 3.8 ou superior (testado no 3.14). Não há dependências para instalar.
+Você precisa do Python 3.8 ou superior (testado no 3.8 e no 3.14). Não há dependências para instalar.
 
 ```bash
 git clone https://github.com/GuiMRDS/Ransomware_and_Keylogger_Shield.git
@@ -49,7 +49,9 @@ Resultado:
   e restaure os dados a partir de um backup verificado.
 ```
 
-Para vigiar uma pasta continuamente, use `monitor` no lugar de `check`.
+Para vigiar uma pasta continuamente, use `monitor` no lugar de `check`. Aqui, 12 documentos de teste e as 2 iscas foram alterados de uma vez:
+
+![Saída do Shield: alertas críticos para as duas iscas e para a alteração em massa de 14 arquivos, seguidos de avisos por arquivo](docs/imagens/monitor.png)
 
 ### Procurar keyloggers
 
@@ -57,13 +59,9 @@ Para vigiar uma pasta continuamente, use `monitor` no lugar de `check`.
 python defense/detector.py
 ```
 
-Exemplo de alerta:
+Exemplo com um script inofensivo, que contém os indícios mas não captura nada:
 
-```
-[ALTO] PID 871 - python3.14
-  - código usa captura de teclado: keyboard
-  - pode enviar dados pela rede: smtplib
-```
+![Saída do detector: alerta alto para um processo Python com captura de teclado, uso de rede e script em pasta temporária](docs/imagens/detector.png)
 
 ---
 
@@ -97,6 +95,7 @@ Ransomware_and_Keylogger_Shield/
 │   ├── shield.py             # Monitor de integridade com arquivos-isca
 │   └── detector.py           # Detector de processos suspeitos
 ├── docs/
+│   ├── imagens/              # Exemplos de saída das ferramentas
 │   ├── guia-de-uso.md        # Comandos, opções e problemas comuns
 │   └── relatorio.md          # Métodos, resultados e limitações
 ├── tests/                    # Testes automatizados das defesas
@@ -112,7 +111,12 @@ Ransomware_and_Keylogger_Shield/
 python -m unittest discover -s tests -v
 ```
 
-São 18 testes, aprovados no Windows 11 e no Ubuntu (WSL). Eles usam pastas temporárias e não executam nada de `Malwares/`.
+São 31 testes, aprovados no Windows 11 e no Ubuntu (WSL). Um teste de cada sistema é ignorado no outro. Eles usam pastas temporárias e não executam nada de `Malwares/`.
+
+| Área | O que é verificado |
+|---|---|
+| Shield | Mudanças em arquivos, iscas, limite de alteração em massa, acentos, referência ausente ou corrompida e o monitor em execução real |
+| Detector | Níveis de alerta, ausência de falso positivo em comentários e textos, scripts ilegíveis e detecção de um processo real inofensivo |
 
 ---
 

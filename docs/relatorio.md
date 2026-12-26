@@ -36,7 +36,7 @@ O uso de rede sozinho não gera alerta, para reduzir falsos positivos.
 
 ## Resultados
 
-Testes automatizados: 18, aprovados no Windows 11 e no Ubuntu (WSL).
+Testes automatizados: 31, aprovados no Windows 11 e no Ubuntu (WSL). Um teste de cada sistema é ignorado no outro. No Windows, também foram aprovados com o Python 3.8.
 
 ### Shield
 
