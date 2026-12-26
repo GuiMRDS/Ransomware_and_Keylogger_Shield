@@ -75,8 +75,8 @@ cp Malwares/Ransomware/test_files/*.txt demo/test_files/
 python defense/shield.py init demo/test_files --state demo/estado.json
 
 # 3. Executar o ransomware de estudo contra a pasta-alvo
-cp Malwares/Ransomware/ransoware.py demo/
-cd demo && python ransoware.py && cd ..
+cp Malwares/Ransomware/ransomware.py demo/
+cd demo && python ransomware.py && cd ..
 
 # 4. Shield detecta a alteração
 python defense/shield.py check demo/test_files --state demo/estado.json
