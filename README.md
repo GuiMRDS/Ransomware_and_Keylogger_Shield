@@ -20,8 +20,10 @@ Ransomware_and_Keylogger_Shield/
 │   ├── Keylogger/            # Simulações de keylogger (estudo)
 │   └── Ransomware/           # Simulação de ransomware e descriptografia (estudo)
 ├── defense/
+│   ├── detector.py           # Detector de processos suspeitos
 │   └── shield.py             # Monitor de integridade com arquivos-isca
 ├── tests/
+│   ├── test_detector.py      # Testes do detector
 │   └── test_shield.py        # Testes do Shield com eventos simulados
 └── README.md
 ```
@@ -51,7 +53,9 @@ Simula a captura silenciosa de teclas digitadas:
 - Registro das teclas capturadas em arquivo de log
 - Simulação de exfiltração dos dados
 
-**Contramedida planejada:** detector de processos com comportamento característico de keyloggers (ainda não implementado).
+**Contramedida incluída:** `defense/detector.py` lista os processos e analisa, sem executar, os scripts Python em uso. Um processo com indício de captura de teclado gera alerta médio, ou alto se também usar rede, rodar sem janela ou estiver em pasta temporária.
+
+**Limitações:** o detector aponta indícios, não provas, e programas legítimos podem aparecer. Fora do Python, a cobertura é pequena: programas compilados e código ofuscado podem passar despercebidos. No Windows, scripts iniciados com caminho relativo não são analisados, mas são listados.
 
 ---
 
@@ -66,7 +70,7 @@ Monitora uma pasta e alerta sobre sinais típicos de ransomware:
 
 **Limitações:** o Shield detecta, mas não bloqueia processos nem restaura arquivos. A verificação é periódica, então há um atraso até o alerta. O arquivo de estado não é protegido contra adulteração. Ele não substitui backup nem antivírus.
 
-**Planejado:** detecção de processos suspeitos e relatório técnico.
+**Planejado:** relatório técnico.
 
 ---
 
@@ -83,7 +87,7 @@ Monitora uma pasta e alerta sobre sinais típicos de ransomware:
 
 ## 🚀 Como Executar
 
-O Shield requer apenas Python 3.8 ou superior, sem dependências externas.
+O Shield e o detector requerem apenas Python 3.8 ou superior, sem dependências externas.
 
 ```bash
 # 1. Criar as iscas e a referência de hashes
@@ -94,6 +98,9 @@ python defense/shield.py check CAMINHO_DA_PASTA
 
 # 3. Ou monitorar continuamente
 python defense/shield.py monitor CAMINHO_DA_PASTA --interval 2 --threshold 10
+
+# Procurar processos suspeitos (mesmos códigos de saída)
+python defense/detector.py
 
 # Executar os testes
 python -m unittest discover -s tests -v
