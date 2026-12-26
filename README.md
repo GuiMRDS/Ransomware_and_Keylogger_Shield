@@ -2,115 +2,117 @@
 
 > ⚠️ **Aviso Legal:** Este projeto foi desenvolvido **exclusivamente para fins educacionais**, em ambiente controlado e isolado. Nenhum código aqui deve ser utilizado para atividades ilegais ou maliciosas. O objetivo é compreender como ataques funcionam para **melhorar a segurança de sistemas**.
 
-Projeto de **Cibersegurança** que combina simulação ofensiva e defesa ativa contra dois dos ataques mais comuns no mundo digital: **Ransomware** e **Keylogger**.
+Projeto de **cibersegurança** em Python que estuda como ransomwares e keyloggers funcionam e oferece duas ferramentas para detectá-los:
+
+- 🛡️ **Shield:** monitora uma pasta e alerta sobre sinais de ransomware
+- 🔍 **Detector:** procura processos com indícios de keylogger
+
+As duas ferramentas apenas alertam. Elas não bloqueiam ataques nem substituem backup e antivírus.
+
+**Documentação:** [Guia de uso](docs/guia-de-uso.md) · [Relatório técnico](docs/relatorio.md)
 
 ---
 
-## 🎯 Objetivo
+## 🚀 Começando
 
-Entender na prática como ransomwares e keyloggers operam — desde a execução do ataque até a detecção e resposta — desenvolvendo uma visão completa do ciclo de ataque e defesa em segurança da informação.
+Você precisa do Python 3.8 ou superior (testado no 3.14). Não há dependências para instalar.
+
+```bash
+git clone https://github.com/GuiMRDS/Ransomware_and_Keylogger_Shield.git
+cd Ransomware_and_Keylogger_Shield
+```
+
+### Demonstração do Shield
+
+Este exemplo é seguro: usa uma pasta de teste e não executa nenhum malware.
+
+```bash
+# 1. Criar uma pasta de teste com um arquivo
+mkdir ../shield-demo
+echo teste > ../shield-demo/documento.txt
+
+# 2. Criar as iscas e a referência
+python defense/shield.py init ../shield-demo
+
+# 3. Simular um ataque alterando uma isca
+echo alterado > ../shield-demo/zzz_shield_isca.txt
+
+# 4. Verificar
+python defense/shield.py check ../shield-demo
+```
+
+Resultado:
+
+```
+[2026-12-26 18:00:00] [CRITICO] Arquivo-isca alterado ou removido: zzz_shield_isca.txt
+  Resposta sugerida: isole a máquina da rede, preserve as evidências
+  e restaure os dados a partir de um backup verificado.
+```
+
+Para vigiar uma pasta continuamente, use `monitor` no lugar de `check`.
+
+### Procurar keyloggers
+
+```bash
+python defense/detector.py
+```
+
+Exemplo de alerta:
+
+```
+[ALTO] PID 871 - python3.14
+  - código usa captura de teclado: keyboard
+  - pode enviar dados pela rede: smtplib
+```
 
 ---
 
-## 🗂️ Estrutura do Projeto
+## 🛡️ Como a defesa funciona
+
+| Ferramenta | Sinal procurado | Principal limitação |
+|---|---|---|
+| Shield | Iscas alteradas, muitos arquivos mudando de uma vez, hashes diferentes da referência | Verifica em intervalos, então há um atraso até o alerta |
+| Detector | Código ou processo que captura o teclado, com agravantes como uso de rede | Programas compilados ou ofuscados podem passar despercebidos |
+
+As ferramentas foram testadas com eventos simulados, não com malware real. O [relatório técnico](docs/relatorio.md) traz os resultados e todas as limitações.
+
+---
+
+## 🔴 Simulações de ataque
+
+A pasta `Malwares/` contém os códigos usados no estudo:
+
+- **Ransomware:** criptografa arquivos de teste com chave simétrica e inclui o script que os recupera
+- **Keylogger:** registra teclas em arquivo local ou as envia por e-mail
+
+> 🔒 Esse conteúdo é apenas para estudo, em máquina virtual isolada, nunca no sistema principal. As ferramentas de defesa não dependem dele.
+
+---
+
+## 🗂️ Estrutura do projeto
 
 ```
 Ransomware_and_Keylogger_Shield/
-├── Malwares/
-│   ├── Keylogger/            # Simulações de keylogger (estudo)
-│   └── Ransomware/           # Simulação de ransomware e descriptografia (estudo)
 ├── defense/
-│   ├── detector.py           # Detector de processos suspeitos
-│   └── shield.py             # Monitor de integridade com arquivos-isca
+│   ├── shield.py             # Monitor de integridade com arquivos-isca
+│   └── detector.py           # Detector de processos suspeitos
 ├── docs/
-│   └── relatorio.md          # Relatório técnico
-├── tests/
-│   ├── test_detector.py      # Testes do detector
-│   └── test_shield.py        # Testes do Shield com eventos simulados
+│   ├── guia-de-uso.md        # Comandos, opções e problemas comuns
+│   └── relatorio.md          # Métodos, resultados e limitações
+├── tests/                    # Testes automatizados das defesas
+├── Malwares/                 # Simulações para estudo
 └── README.md
 ```
 
 ---
 
-## ⚔️ Módulos
-
-### 🔴 Módulo de Ransomware
-
-Simula o comportamento de um ransomware real:
-
-- Varredura de diretório-alvo em busca de arquivos
-- Criptografia dos arquivos utilizando algoritmo simétrico
-- Geração de chave de descriptografia
-- Simulação de nota de resgate
-
-**Contramedida incluída:** script de descriptografia que restaura os arquivos utilizando a chave gerada, demonstrando como backups e chaves seguras são essenciais para a recuperação.
-
----
-
-### ⌨️ Módulo de Keylogger
-
-Simula a captura silenciosa de teclas digitadas:
-
-- Monitoramento de eventos de teclado em segundo plano
-- Registro das teclas capturadas em arquivo de log
-- Simulação de exfiltração dos dados
-
-**Contramedida incluída:** `defense/detector.py` lista os processos e analisa, sem executar, os scripts Python em uso. Um processo com indício de captura de teclado gera alerta médio, ou alto se também usar rede, rodar sem janela ou estiver em pasta temporária.
-
-**Limitações:** o detector aponta indícios, não provas, e programas legítimos podem aparecer. Fora do Python, a cobertura é pequena: programas compilados e código ofuscado podem passar despercebidos. No Windows, scripts iniciados com caminho relativo não são analisados, mas são listados.
-
----
-
-### 🛡️ Script de Defesa — Shield
-
-Monitora uma pasta e alerta sobre sinais típicos de ransomware:
-
-- **Integridade:** compara o SHA-256 dos arquivos com uma referência
-- **Arquivos-isca:** alerta crítico se uma isca for alterada ou removida
-- **Alteração em massa:** alerta crítico quando muitos arquivos mudam ou somem
-- **Resposta:** recomendações básicas junto aos alertas críticos
-
-**Limitações:** o Shield detecta, mas não bloqueia processos nem restaura arquivos. A verificação é periódica, então há um atraso até o alerta. O arquivo de estado não é protegido contra adulteração. Ele não substitui backup nem antivírus.
-
-Resultados dos testes e análise completa no [relatório técnico](docs/relatorio.md).
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-| Tecnologia | Uso |
-|---|---|
-| Python | Desenvolvimento de todos os módulos |
-| Linux | Ambiente de execução e testes |
-| Kali Linux | Ambiente de análise de segurança |
-| Git / GitHub | Versionamento de código |
-
----
-
-## 🚀 Como Executar
-
-O Shield e o detector requerem apenas Python 3.8 ou superior, sem dependências externas.
+## 🧪 Testes
 
 ```bash
-# 1. Criar as iscas e a referência de hashes
-python defense/shield.py init CAMINHO_DA_PASTA
-
-# 2. Verificar uma vez (código de saída: 0 = sem mudanças, 1 = alertas, 2 = erro)
-python defense/shield.py check CAMINHO_DA_PASTA
-
-# 3. Ou monitorar continuamente
-python defense/shield.py monitor CAMINHO_DA_PASTA --interval 2 --threshold 10
-
-# Procurar processos suspeitos (mesmos códigos de saída)
-python defense/detector.py
-
-# Executar os testes
 python -m unittest discover -s tests -v
 ```
 
-O `init` cria dois arquivos-isca na pasta escolhida. A referência fica em `~/.shield/`; use `init --force` para atualizá-la após mudanças legítimas.
-
-> 🔒 **Recomendação:** o conteúdo de `Malwares/` é apenas para estudo, em máquina virtual isolada, nunca no sistema principal.
+São 18 testes, aprovados no Windows 11 e no Ubuntu (WSL). Eles usam pastas temporárias e não executam nada de `Malwares/`.
 
 ---
 
