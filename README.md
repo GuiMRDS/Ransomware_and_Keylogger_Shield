@@ -22,6 +22,8 @@ Ransomware_and_Keylogger_Shield/
 ├── defense/
 │   ├── detector.py           # Detector de processos suspeitos
 │   └── shield.py             # Monitor de integridade com arquivos-isca
+├── docs/
+│   └── relatorio.md          # Relatório técnico
 ├── tests/
 │   ├── test_detector.py      # Testes do detector
 │   └── test_shield.py        # Testes do Shield com eventos simulados
@@ -70,7 +72,7 @@ Monitora uma pasta e alerta sobre sinais típicos de ransomware:
 
 **Limitações:** o Shield detecta, mas não bloqueia processos nem restaura arquivos. A verificação é periódica, então há um atraso até o alerta. O arquivo de estado não é protegido contra adulteração. Ele não substitui backup nem antivírus.
 
-**Planejado:** relatório técnico.
+Resultados dos testes e análise completa no [relatório técnico](docs/relatorio.md).
 
 ---
 
