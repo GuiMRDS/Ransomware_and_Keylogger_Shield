@@ -1,7 +1,5 @@
 # 🛡️ Ransomware & Keylogger Shield
 
-[![Testes](https://github.com/GuiMRDS/Ransomware_and_Keylogger_Shield/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/GuiMRDS/Ransomware_and_Keylogger_Shield/actions/workflows/testes.yml)
-
 > ⚠️ **Aviso Legal:** Este projeto foi desenvolvido **exclusivamente para fins educacionais**, em ambiente controlado e isolado. Nenhum código aqui deve ser utilizado para atividades ilegais ou maliciosas. O objetivo é compreender como ataques funcionam para **melhorar a segurança de sistemas**.
 
 Projeto de **cibersegurança** em Python que estuda como ransomwares e keyloggers funcionam e oferece duas ferramentas para detectá-los:
@@ -114,8 +112,6 @@ python -m unittest discover -s tests -v
 ```
 
 São 31 testes, aprovados no Windows 11 e no Ubuntu (WSL). Um teste de cada sistema é ignorado no outro. Eles usam pastas temporárias e não executam nada de `Malwares/`.
-
-O GitHub Actions os executa a cada push na `main` e em pull requests, no Windows e no Ubuntu, com Python 3.8 e 3.14.
 
 | Área | O que é verificado |
 |---|---|
